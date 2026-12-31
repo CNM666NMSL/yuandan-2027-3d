@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 · 3D 鎏金星穹 × 赛博霓虹元旦贺卡</title>
+  <meta name="description" content="360° 可自由旋转缩放的 2027 3D 粒子元旦贺卡：支持鎏金星穹与赛博朋克双风格切换、15000 颗粒子 3D 变形、双锦鲤环游、立体空间烟花与 3D 飞天孔明灯！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="2027 · 3D 鎏金星穹 × 赛博霓虹元旦贺卡" />
+  <meta property="og:description" content="单指 360° 拖动旋转、双指缩放穿越 2027 3D 粒子宇宙，支持鎏金国风与赛博朋克双模式一键切换！" />
+  <meta property="og:image" content="./assets/og-share.jpg" />
+  <meta name="theme-color" content="#050308" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-page: #040208;
+      --accent: #f6ce72;
+      --accent-2: #ff7b54;
+      --accent-border: rgba(246, 206, 114, 0.34);
+      --accent-border-strong: rgba(246, 206, 114, 0.68);
+      --accent-glow: rgba(226, 168, 66, 0.42);
+      --panel-bg: rgba(12, 7, 16, 0.66);
+      --text-main: #fff6e0;
+      --text-soft: rgba(252, 232, 186, 0.78);
+      --btn-grad: linear-gradient(135deg, #fce39d 0%, #dda03b 62%, #bd7d1f 100%);
+      --btn-text: #240608;
+      --title-grad: linear-gradient(120deg, #fff8d6 0%, #f5ce73 35%, #d69833 65%, #fff2be 100%);
+    }
+
+    body.theme-cyber {
+      --bg-page: #03020d;
+      --accent: #00f5ff;
+      --accent-2: #ff00aa;
+      --accent-border: rgba(0, 245, 255, 0.38);
+      --accent-border-strong: rgba(255, 0, 170, 0.72);
+      --accent-glow: rgba(0, 245, 255, 0.45);
+      --panel-bg: rgba(6, 8, 24, 0.72);
+      --text-main: #e8fcff;
+      --text-soft: rgba(145, 242, 255, 0.82);
+      --btn-grad: linear-gradient(135deg, #00f5ff 0%, #6d5bff 52%, #ff00aa 100%);
+      --btn-text: #04030f;
+      --title-grad: linear-gradient(120deg, #00f5ff 0%, #a580ff 38%, #ff00aa 72%, #fcee09 100%);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.5s ease;
+    }
+
+    .font-serif-display {
+      font-family: "Didot", "Bodoni MT", "Palatino Linotype", "Georgia", serif;
+    }
+
+    .font-serif-cn {
+      font-family: "Songti SC", "STZhongsong", "STSong", "Noto Serif SC", "KaiTi", "Microsoft YaHei", serif;
+    }
+
+    body.theme-cyber .font-serif-display,
+    body.theme-cyber .brand-tag {
+      font-family: "Consolas", "SFMono-Regular", "Menlo", "Monaco", monospace;
+    }
+
+    #glWrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #glWrap:active { cursor: grabbing; }
+    #glWrap canvas { display: block; width: 100%; height: 100%; }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(ellipse at center, transparent 52%, rgba(4, 2, 10, 0.74) 100%);
+    }
+
+    /* Subtle Cyber CRT Scanlines Overlay (Active in Cyberpunk Mode) */
+    .cyber-scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 245, 255, 0.04) 0px,
+        rgba(0, 245, 255, 0.04) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      transition: opacity 0.45s ease;
+    }
+
+    body.theme-cyber .cyber-scanlines {
+      opacity: 1;
+    }
+
+    .accent-grad-text {
+      background: var(--title-grad);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradFlow 5.5s ease-in-out infinite;
+    }
+
+    @keyframes gradFlow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Intro Splash Overlay */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(42, 14, 20, 0.78) 0%, rgba(5, 2, 10, 0.94) 72%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s ease, background 0.5s ease;
+    }
+
+    body.theme-cyber .intro-overlay {
+      background: radial-gradient(circle at 50% 42%, rgba(28, 8, 56, 0.84) 0%, rgba(3, 2, 14, 0.96) 72%);
+    }
+
+    .intro-overlay.fade-out {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .intro-ring {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 22px;
+      box-shadow: 0 0 40px var(--accent-glow), inset 0 0 28px rgba(255, 255, 255, 0.08);
+      animation: pulseRing 2.6s ease-in-out infinite;
+    }
+
+    .intro-ring::before {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1px dashed var(--accent-border);
+      animation: spinSlow 16s linear infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow), 0 0 36px var(--accent-glow); }
+      50% { box-shadow: 0 0 0 18px transparent, 0 0 50px var(--accent-glow); }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    .intro-mode-switch {
+      margin-top: 18px;
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(10, 6, 18, 0.72);
+      border: 1px solid var(--accent-border);
+    }
+
+    .mode-chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .mode-chip.active {
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      font-weight: 700;
+      box-shadow: 0 2px 14px var(--accent-glow);
+    }
+
+    .enter-btn {
+      margin-top: 22px;
+      padding: 13px 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      padding-left: calc(34px + 0.16em);
+      cursor: pointer;
+      box-shadow: 0 8px 34px var(--accent-glow);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .enter-btn:disabled { opacity: 0.55; cursor: wait; }
+    .enter-btn:active { transform: scale(0.95); }
+
+    /* Minimal HUD */
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .hud.pure-mode .hud-hideable {
+      opacity: 0;
+      pointer-events: none !important;
+      transform: translateY(10px);
+    }
+
+    .top-hud {
+      position: absolute;
+      top: max(12px, env(safe-area-inset-top));
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      padding: 7px 13px;
+      border-radius: 14px;
+      background: var(--panel-bg);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+
+    body.theme-cyber .brand-pill {
+      border-radius: 4px 14px 4px 14px;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.18);
+    }
+
+    .brand-tag {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+    }
+
+    .brand-to {
+      margin-top: 2px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-main);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-icon-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: var(--panel-bg);
+      color: var(--accent);
+      font-size: 12px;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .hud-icon-btn.highlight {
+      border-color: var(--accent-border-strong);
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .hud-icon-btn:active { transform: scale(0.94); }
+    .hud-icon-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* Blessing Caption Above Dock */
+    .blessing-float {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .blessing-line {
+      display: inline-block;
+      max-width: 520px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+      letter-spacing: 0.06em;
+    }
+
+    body.theme-cyber .blessing-line {
+      border-radius: 4px 16px 4px 16px;
+      box-shadow: 0 0 20px rgba(0, 245, 255, 0.16);
+    }
+
+    .gesture-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      color: var(--text-soft);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Bottom Dock */
+    .dock {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(calc(100% - 22px), 540px);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 7px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--accent-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), 0 0 24px rgba(0, 0, 0, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    body.theme-cyber .dock {
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.72), 0 0 22px rgba(0, 245, 255, 0.2);
+    }
+
+    .dock-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .dock-btn:active { transform: scale(0.95); }
+
+    .dock-btn.primary {
+      flex: 1.25;
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      border-color: rgba(255, 255, 255, 0.65);
+      font-weight: 700;
+      box-shadow: 0 4px 18px var(--accent-glow);
+    }
+
+    .dock-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .shape-badge {
+      position: fixed;
+      top: max(64px, calc(env(safe-area-inset-top) + 52px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 14;
+      pointer-events: none;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--accent-border-strong);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      white-space: nowrap;
+    }
+
+    .shape-badge.show { opacity: 1; }
+
+    /* Modals */
+    .modal-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 3, 12, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      padding-bottom: max(14px, env(safe-area-inset-bottom));
+    }
+
+    .modal-wrap.hidden { display: none; }
+
+    .modal-sheet {
+      width: min(100%, 460px);
+      max-height: 86dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px 18px 16px;
+      background: linear-gradient(180deg, rgba(20, 14, 32, 0.96) 0%, rgba(8, 6, 18, 0.98) 100%);
+      border: 1px solid var(--accent-border-strong);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .sheet-close {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .chip:active { background: rgba(255, 255, 255, 0.2); }
+
+    .field-row { margin-bottom: 10px; }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .field-textarea { resize: none; line-height: 1.5; }
+
+    .btn-primary-full {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--btn-grad);
+      color: var(--btn-text);
+      box-shadow: 0 6px 22px var(--accent-glow);
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-ghost {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent);
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: max(64px, calc(env(safe-area-inset-top) + 52px));
+      left: 50%;
+      transform: translate(-50%, -8px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(10, 8, 22, 0.94);
+      border: 1px solid var(--accent-border-strong);
+      color: var(--accent);
+      font-size: 12px;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 520px) {
+      .hud-icon-btn .hide-xs { display: none; }
+      .hud-icon-btn { padding: 0 9px; }
+      .dock-btn { font-size: 11px; padding: 9px 4px; gap: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="glWrap"></div>
+  <div class="vignette"></div>
+  <div class="cyber-scanlines"></div>
+
+  <!-- Intro Splash -->
+  <div id="introOverlay" class="intro-overlay">
+    <div class="intro-ring">
+      <div class="font-serif-display accent-grad-text" style="font-size: 32px; font-weight: 700; letter-spacing: 0.06em;">2027</div>
+    </div>
+    <div id="introTo" class="font-serif-cn" style="font-size: 14px; letter-spacing: 0.24em; color: var(--accent); margin-bottom: 10px;">
+      致 亲爱的你 · 专属 3D 星穹
+    </div>
+    <h1 id="introTitle" class="font-serif-cn accent-grad-text" style="font-size: 32px; font-weight: 600; letter-spacing: 0.26em; padding-left: 0.26em;">
+      鎏金启岁
+    </h1>
+    <p style="margin-top: 10px; font-size: 13px; color: var(--text-soft); max-width: 300px; line-height: 1.7;">
+      360° 自由拖动旋转 · 双指缩放穿越 · 支持鎏金星穹与赛博霓虹双风格实时切换
+    </p>
+    <div class="intro-mode-switch" role="radiogroup" aria-label="选择开场风格">
+      <button type="button" class="mode-chip active" data-set-theme="gold">鎏金星穹</button>
+      <button type="button" class="mode-chip" data-set-theme="cyber">赛博霓虹 2027</button>
+    </div>
+    <button id="btnEnter" type="button" class="enter-btn" disabled>正在加载 3D 引擎...</button>
+  </div>
+
+  <!-- Minimal HUD -->
+  <div id="hud" class="hud">
+    <header class="top-hud">
+      <div class="brand-pill hud-hideable">
+        <div id="brandTag" class="brand-tag">2027 · CELESTIAL 3D</div>
+        <div id="hudTo" class="brand-to font-serif-cn">致 亲爱的你</div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btnThemeToggle" type="button" class="hud-icon-btn highlight hud-hideable" title="切换鎏金星穹 / 赛博朋克风格">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span id="themeToggleLabel">赛博模式</span>
+        </button>
+
+        <button id="btnCamera" type="button" class="hud-icon-btn hud-hideable" title="切换电影运镜视角">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <span class="hide-xs">运镜</span>
+        </button>
+
+        <button id="btnSound" type="button" class="hud-icon-btn hud-hideable" title="音效开关">
+          <svg id="svgSoundOn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <svg id="svgSoundOff" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <button id="btnPure" type="button" class="hud-icon-btn" title="隐藏/显示界面（纯净录屏模式）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span id="pureLabel" class="hide-xs">纯净</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="shapeBadge" class="shape-badge font-serif-cn">形态 · 2027 鎏金星穹</div>
+
+    <div class="blessing-float hud-hideable">
+      <div id="hudMsg" class="blessing-line font-serif-cn">愿新年，胜旧年。所求皆如愿，所行皆坦途，多喜乐，长安宁。</div>
+      <div class="gesture-hint">✦ 单指拖动 360° 旋转 · 双指缩放穿越 · 轻触放 3D 烟花</div>
+    </div>
+
+    <nav class="dock hud-hideable" aria-label="3D 交互控制">
+      <button id="btnMorph" type="button" class="dock-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+          <polyline points="2 17 12 22 22 17"/>
+          <polyline points="2 12 12 17 22 12"/>
+        </svg>
+        <span>星云变形</span>
+      </button>
+
+      <button id="btnFireworkShow" type="button" class="dock-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <span>3D烟花</span>
+      </button>
+
+      <button id="btnWishLantern" type="button" class="dock-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 2h6l2 5-2 10H9L7 7z"/>
+          <path d="M12 17v4M9 21h6"/>
+        </svg>
+        <span>放许愿灯</span>
+      </button>
+
+      <button id="btnCustom" type="button" class="dock-btn primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+          <polyline points="16 6 12 2 8 6"/>
+          <line x1="12" y1="2" x2="12" y2="15"/>
+        </svg>
+        <span>定制发微信</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Wish Lantern Modal -->
+  <div id="wishModal" class="modal-wrap hidden">
+    <div class="modal-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">放飞 3D 发光孔明灯</div>
+        <button type="button" class="sheet-close" data-close="wishModal">关闭</button>
+      </div>
+      <div class="chip-wrap">
+        <button type="button" class="chip wish-chip" data-wish="暴富">暴富</button>
+        <button type="button" class="chip wish-chip" data-wish="平安">平安</button>
+        <button type="button" class="chip wish-chip" data-wish="顺遂">顺遂</button>
+        <button type="button" class="chip wish-chip" data-wish="上岸">上岸</button>
+        <button type="button" class="chip wish-chip" data-wish="暴美">暴美</button>
+        <button type="button" class="chip wish-chip" data-wish="开挂">开挂</button>
+      </div>
+      <div class="field-row">
+        <label class="field-label" for="inputWish">写下 2–4 字心愿（印在 3D 孔明灯上飞入星海）</label>
+        <input id="inputWish" class="field-input" type="text" maxlength="6" value="万事胜意" />
+      </div>
+      <button id="btnReleaseLantern" type="button" class="btn-primary-full">点亮 3D 孔明灯升空 ✦</button>
+    </div>
+  </div>
+
+  <!-- Customize & WeChat Share Modal -->
+  <div id="customModal" class="modal-wrap hidden">
+    <div class="modal-sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">定制专属 3D 粒子雕塑 · 发微信</div>
+        <button type="button" class="sheet-close" data-close="customModal">完成</button>
+      </div>
+
+      <div class="field-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label class="field-label" for="inputTo">好友称呼（将变身 3D 粒子字！）</label>
+          <input id="inputTo" class="field-input" type="text" maxlength="10" value="亲爱的你" />
+        </div>
+        <div>
+          <label class="field-label" for="inputFrom">你的落款</label>
+          <input id="inputFrom" class="field-input" type="text" maxlength="14" value="2027 元旦敬贺" />
+        </div>
+      </div>
+
+      <div class="chip-wrap">
+        <button type="button" class="chip msg-chip" data-msg="愿新年，胜旧年。所求皆如愿，所行皆坦途，多喜乐，长安宁。">雅致古风</button>
+        <button type="button" class="chip msg-chip" data-msg="2027 赛博新纪元已解锁！愿你全频段好运满格，一路超神！">赛博超神</button>
+        <button type="button" class="chip msg-chip" data-msg="新年暴富又暴美，好运爆棚一路开挂，2027 顶峰相见！">锦鲤暴富</button>
+        <button type="button" class="chip msg-chip" data-msg="岁序更替，华章日新。谨祝 2027 元旦嘉愉，宏图大展！">职场高级</button>
+      </div>
+
+      <div class="field-row">
+        <label class="field-label" for="inputMsg">底部悬浮祝福语</label>
+        <textarea id="inputMsg" class="field-textarea" rows="2" maxlength="64">愿新年，胜旧年。所求皆如愿，所行皆坦途，多喜乐，长安宁。</textarea>
+      </div>
+
+      <button id="btnCopy3DLink" type="button" class="btn-primary-full">复制专属 3D 互动链接 · 发给微信好友 ✦</button>
+      <div class="btn-grid-2">
+        <button id="btnPreview3DName" type="button" class="btn-ghost">立刻用粒子拼出对方名字</button>
+        <button id="btnSnap3D" type="button" class="btn-ghost">保存当前 3D 视角截图</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">提示</div>
+
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const eoSuffix = (params.get('eo_token') && params.get('eo_time'))
+        ? `?eo_token=${encodeURIComponent(params.get('eo_token'))}&eo_time=${encodeURIComponent(params.get('eo_time'))}`
+        : '';
+
+      const initTheme = params.get('theme') === 'cyber' ? 'cyber' : 'gold';
+
+      const state = {
+        theme: initTheme,
+        to: params.get('to') || '亲爱的你',
+        from: params.get('from') || '2027 元旦敬贺',
+        msg: params.get('msg') || '愿新年，胜旧年。所求皆如愿，所行皆坦途，多喜乐，长安宁。',
+        sound: true,
+        pure: false,
+        entered: false,
+        shapeIndex: 0,
+        camPreset: 0
+      };
+
+      const btnEnter = document.getElementById('btnEnter');
+      const introOverlay = document.getElementById('introOverlay');
+      const introTo = document.getElementById('introTo');
+      const introTitle = document.getElementById('introTitle');
+      const brandTag = document.getElementById('brandTag');
+      const themeToggleLabel = document.getElementById('themeToggleLabel');
+      const hud = document.getElementById('hud');
+      const hudTo = document.getElementById('hudTo');
+      const hudMsg = document.getElementById('hudMsg');
+      const shapeBadge = document.getElementById('shapeBadge');
+      const toastEl = document.getElementById('toast');
+      const inputTo = document.getElementById('inputTo');
+      const inputFrom = document.getElementById('inputFrom');
+      const inputMsg = document.getElementById('inputMsg');
+      const inputWish = document.getElementById('inputWish');
+
+      inputTo.value = state.to;
+      inputFrom.value = state.from;
+      inputMsg.value = state.msg;
+
+      let toastTimer = null;
+      function showToast(text) {
+        toastEl.textContent = text;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      let badgeTimer = null;
+      function showShapeBadge(text) {
+        shapeBadge.textContent = text;
+        shapeBadge.classList.add('show');
+        clearTimeout(badgeTimer);
+        badgeTimer = setTimeout(() => shapeBadge.classList.remove('show'), 2600);
+      }
+
+      function syncThemeChrome() {
+        const isCyber = state.theme === 'cyber';
+        document.body.classList.toggle('theme-cyber', isCyber);
+        introTitle.textContent = isCyber ? '赛博新纪元' : '鎏金启岁';
+        brandTag.textContent = isCyber ? '2027 // CYBERPUNK 3D' : '2027 · CELESTIAL 3D';
+        themeToggleLabel.textContent = isCyber ? '鎏金模式' : '赛博模式';
+        document.querySelectorAll('[data-set-theme]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.setTheme === state.theme);
+        });
+      }
+
+      function syncTextUI() {
+        const rec = state.to.trim() || '亲爱的你';
+        const snd = state.from.trim() || '2027 元旦敬贺';
+        const msg = state.msg.trim() || '愿新年，胜旧年。所求皆如愿，所行皆坦途。';
+        const modeTag = state.theme === 'cyber' ? '赛博霓虹 3D 空间' : '专属 3D 星穹';
+        introTo.textContent = `致 ${rec} · ${modeTag}`;
+        hudTo.textContent = `致 ${rec} · ${snd}`;
+        hudMsg.textContent = msg;
+        document.title = rec === '亲爱的你'
+          ? '2027 · 3D 鎏金星穹 × 赛博霓虹元旦贺卡'
+          : `致 ${rec} · 2027 3D 元旦贺卡`;
+      }
+
+      syncThemeChrome();
+      syncTextUI();
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        showToast(ok ? okMsg : '请点击右上角直接转发给微信好友');
+      }
+
+      // ============================================================
+      // LOAD THREE.JS VIA RELATIVE ./assets/ (GITHUB PAGES + EDGEONE READY)
+      // ============================================================
+      let THREE;
+      try {
+        const [coreTxt, modTxt] = await Promise.all([
+          fetch('./assets/three.core.js' + eoSuffix).then(r => { if (!r.ok) throw new Error('core ' + r.status); return r.text(); }),
+          fetch('./assets/three.module.js' + eoSuffix).then(r => { if (!r.ok) throw new Error('mod ' + r.status); return r.text(); })
+        ]);
+        const coreUrl = URL.createObjectURL(new Blob([coreTxt], { type: 'text/javascript' }));
+        const patchedMod = modTxt.replaceAll("'./three.core.js'", JSON.stringify(coreUrl));
+        const modUrl = URL.createObjectURL(new Blob([patchedMod], { type: 'text/javascript' }));
+        THREE = await import(modUrl);
+      } catch (err) {
+        btnEnter.textContent = '3D 引擎加载失败，请刷新重试';
+        console.error(err);
+        return;
+      }
+
+      // ============================================================
+      // WEB AUDIO: ORIENTAL PENTATONIC / CYBERPUNK SYNTHWAVE ENGINE
+      // ============================================================
+      let ac = null;
+      function getAudio() {
+        if (!state.sound) return null;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!ac) ac = new Ctx();
+        if (ac.state === 'suspended') ac.resume();
+        return ac;
+      }
+
+      function playMorphChord() {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const isCyber = state.theme === 'cyber';
+        const notes = isCyber
+          ? [130.81, 196.0, 261.63, 311.13, 392.0, 523.25, 622.25] // C minor synthwave arpeggio
+          : [261.63, 392.0, 523.25, 659.25, 783.99, 1046.5];      // Oriental pentatonic
+        const now = ctx.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isCyber ? (i < 2 ? 'sawtooth' : 'triangle') : (i < 2 ? 'triangle' : 'sine');
+          osc.frequency.setValueAtTime(freq, now + i * 0.055);
+          if (isCyber) {
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(2400, now + i * 0.055);
+            filter.frequency.exponentialRampToValueAtTime(420, now + i * 0.055 + 1.0);
+            osc.connect(filter);
+            filter.connect(gain);
+          } else {
+            osc.connect(gain);
+          }
+          gain.gain.setValueAtTime(0.0001, now + i * 0.055);
+          gain.gain.exponentialRampToValueAtTime(isCyber ? 0.028 : 0.038, now + i * 0.055 + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.055 + 1.15);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.055);
+          osc.stop(now + i * 0.055 + 1.22);
+        });
+      }
+
+      function playBurstTone() {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const isCyber = state.theme === 'cyber';
+        const pool = isCyber
+          ? [392.0, 466.16, 523.25, 622.25, 783.99]
+          : [587.33, 659.25, 783.99, 880.0, 1046.5];
+        const freq = pool[Math.floor(Math.random() * pool.length)];
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = isCyber ? 'sawtooth' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * (isCyber ? 0.35 : 0.5), now + 0.42);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(isCyber ? 0.022 : 0.034, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      }
+
+      // ============================================================
+      // THREE.JS SCENE & RENDERER
+      // ============================================================
+      const glWrap = document.getElementById('glWrap');
+      const isMobile = window.innerWidth < 680;
+      const PARTICLE_COUNT = isMobile ? 11500 : 15500;
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x05020a, 0.014);
+
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: 'high-performance',
+        preserveDrawingBuffer: true
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.22;
+      glWrap.appendChild(renderer.domElement);
+
+      function makeGlowTexture(innerColor, midColor, outerColor) {
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        const g = c.getContext('2d');
+        const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        grad.addColorStop(0, innerColor);
+        grad.addColorStop(0.28, midColor);
+        grad.addColorStop(0.68, outerColor);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 64, 64);
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      const glowTex = makeGlowTexture('rgba(255,255,255,1)', 'rgba(255,240,210,0.82)', 'rgba(180,140,255,0.14)');
+
+      // ============================================================
+      // 1. 360° COSMIC STARFIELD (Dynamic Palette)
+      // ============================================================
+      const starGeo = new THREE.BufferGeometry();
+      const starCount = isMobile ? 2400 : 3600;
+      const starPos = new Float32Array(starCount * 3);
+      const starCol = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const r = 24 + Math.random() * 82;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = r * Math.cos(phi);
+        starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+      const starField = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({
+          size: 0.44,
+          map: glowTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.85,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      scene.add(starField);
+
+      function recolorStars(theme) {
+        const cols = theme === 'cyber'
+          ? [new THREE.Color('#00f5ff'), new THREE.Color('#ff00aa'), new THREE.Color('#8c52ff'), new THREE.Color('#fcee09')]
+          : [new THREE.Color('#fff4d2'), new THREE.Color('#f7c96a'), new THREE.Color('#ffd3e0'), new THREE.Color('#a6d4ff')];
+        const arr = starGeo.attributes.color.array;
+        for (let i = 0; i < starCount; i++) {
+          const c = cols[i % cols.length];
+          arr[i * 3] = c.r; arr[i * 3 + 1] = c.g; arr[i * 3 + 2] = c.b;
+        }
+        starGeo.attributes.color.needsUpdate = true;
+      }
+
+      // ============================================================
+      // 2A. GOLD FLOOR: SACRED ASTROLABE DISC
+      // ============================================================
+      function makeAstrolabeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext('2d');
+        g.translate(256, 256);
+
+        const radGlow = g.createRadialGradient(0, 0, 10, 0, 0, 245);
+        radGlow.addColorStop(0, 'rgba(246, 198, 92, 0.24)');
+        radGlow.addColorStop(0.55, 'rgba(180, 74, 42, 0.1)');
+        radGlow.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = radGlow;
+        g.beginPath();
+        g.arc(0, 0, 245, 0, Math.PI * 2);
+        g.fill();
+
+        [238, 224, 178, 170, 118, 66].forEach((r, idx) => {
+          g.strokeStyle = idx % 2 === 0 ? 'rgba(255, 224, 140, 0.72)' : 'rgba(220, 152, 58, 0.42)';
+          g.lineWidth = idx === 0 ? 2.4 : 1.3;
+          g.beginPath();
+          g.arc(0, 0, r, 0, Math.PI * 2);
+          g.stroke();
+        });
+
+        for (let i = 0; i < 72; i++) {
+          const a = (Math.PI * 2 * i) / 72;
+          const r1 = i % 6 === 0 ? 210 : 224;
+          g.strokeStyle = i % 6 === 0 ? 'rgba(255, 238, 180, 0.85)' : 'rgba(242, 196, 102, 0.42)';
+          g.lineWidth = i % 6 === 0 ? 2 : 1;
+          g.beginPath();
+          g.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          g.lineTo(Math.cos(a) * 238, Math.sin(a) * 238);
+          g.stroke();
+        }
+
+        g.strokeStyle = 'rgba(255, 224, 140, 0.35)';
+        g.lineWidth = 1.4;
+        for (let k = 0; k < 2; k++) {
+          g.save();
+          g.rotate(k * Math.PI / 4);
+          g.strokeRect(-120, -120, 240, 240);
+          g.restore();
+        }
+        return new THREE.CanvasTexture(c);
+      }
+
+      const astrolabeTex = makeAstrolabeTexture();
+      const goldFloorGroup = new THREE.Group();
+      goldFloorGroup.position.y = -6.4;
+
+      const disc1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(20, 20),
+        new THREE.MeshBasicMaterial({ map: astrolabeTex, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      disc1.rotation.x = -Math.PI / 2;
+      goldFloorGroup.add(disc1);
+
+      const disc2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(13.5, 13.5),
+        new THREE.MeshBasicMaterial({ map: astrolabeTex, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      disc2.rotation.x = -Math.PI / 2;
+      disc2.position.y = 0.28;
+      goldFloorGroup.add(disc2);
+      scene.add(goldFloorGroup);
+
+      // ============================================================
+      // 2B. CYBERPUNK EXCLUSIVE 3D LAYER: NEON LASER GRID + HOLO PRISMS + DATA RAIN
+      // ============================================================
+      const cyberGroup = new THREE.Group();
+      scene.add(cyberGroup);
+
+      // Glowing Cyber Synthwave Floor Grid
+      function makeCyberGridTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, 512, 512);
+
+        const bgGlow = g.createRadialGradient(256, 256, 10, 256, 256, 256);
+        bgGlow.addColorStop(0, 'rgba(255, 0, 170, 0.22)');
+        bgGlow.addColorStop(0.5, 'rgba(0, 245, 255, 0.1)');
+        bgGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        g.fillStyle = bgGlow;
+        g.fillRect(0, 0, 512, 512);
+
+        // Perspective grid cells
+        const step = 32;
+        for (let i = 0; i <= 512; i += step) {
+          const isMajor = i % 128 === 0;
+          g.strokeStyle = isMajor ? 'rgba(255, 0, 170, 0.85)' : 'rgba(0, 245, 255, 0.45)';
+          g.lineWidth = isMajor ? 2.2 : 1.1;
+          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 512); g.stroke();
+          g.beginPath(); g.moveTo(0, i); g.lineTo(512, i); g.stroke();
+        }
+
+        // Center holographic targeting circle
+        g.strokeStyle = 'rgba(0, 245, 255, 0.9)';
+        g.lineWidth = 2.5;
+        g.beginPath(); g.arc(256, 256, 122, 0, Math.PI * 2); g.stroke();
+        g.strokeStyle = 'rgba(252, 238, 9, 0.78)';
+        g.lineWidth = 1.6;
+        g.setLineDash([12, 8]);
+        g.beginPath(); g.arc(256, 256, 168, 0, Math.PI * 2); g.stroke();
+        g.setLineDash([]);
+
+        // Circular alpha mask fade at edge
+        g.globalCompositeOperation = 'destination-in';
+        const mask = g.createRadialGradient(256, 256, 80, 256, 256, 254);
+        mask.addColorStop(0, 'rgba(255,255,255,1)');
+        mask.addColorStop(0.75, 'rgba(255,255,255,0.85)');
+        mask.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = mask;
+        g.fillRect(0, 0, 512, 512);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      const cyberFloor = new THREE.Mesh(
+        new THREE.PlaneGeometry(34, 34),
+        new THREE.MeshBasicMaterial({
+          map: makeCyberGridTexture(),
+          transparent: true,
+          opacity: 0.92,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      cyberFloor.rotation.x = -Math.PI / 2;
+      cyberFloor.position.y = -6.4;
+      cyberGroup.add(cyberFloor);
+
+      // Pulsing Cyber Energy Shockwave Ring on Floor
+      const cyberPulseRing = new THREE.Mesh(
+        new THREE.RingGeometry(4.2, 4.45, 64),
+        new THREE.MeshBasicMaterial({
+          color: 0x00f5ff,
+          transparent: true,
+          opacity: 0.8,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        })
+      );
+      cyberPulseRing.rotation.x = -Math.PI / 2;
+      cyberPulseRing.position.y = -6.32;
+      cyberGroup.add(cyberPulseRing);
+
+      // Floating Wireframe Holographic Cyber Prisms
+      const cyberPrisms = [];
+      const prismGeo = new THREE.OctahedronGeometry(0.9, 0);
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI * 2 * i) / 8;
+        const rad = 12.2 + (i % 2) * 2.5;
+        const mat = new THREE.MeshBasicMaterial({
+          color: i % 2 === 0 ? 0x00f5ff : 0xff00aa,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.72,
+          blending: THREE.AdditiveBlending
+        });
+        const m = new THREE.Mesh(prismGeo, mat);
+        m.position.set(Math.cos(ang) * rad, -2.5 + (i % 3) * 3.0, Math.sin(ang) * rad);
+        m.scale.setScalar(0.8 + (i % 3) * 0.35);
+        cyberGroup.add(m);
+        cyberPrisms.push({ mesh: m, baseY: m.position.y, phase: i * 1.1 });
+      }
+
+      // Vertical Cyber Neon Data Rain Columns (Matrix Light Streaks)
+      const rainCount = isMobile ? 42 : 68;
+      const rainLines = [];
+      for (let i = 0; i < rainCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const r = 13 + Math.random() * 14;
+        const len = 2.4 + Math.random() * 4.5;
+        const colHex = i % 3 === 0 ? 0xff00aa : i % 3 === 1 ? 0x00f5ff : 0xfcee09;
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.055, len, 0.055),
+          new THREE.MeshBasicMaterial({
+            color: colHex,
+            transparent: true,
+            opacity: 0.42 + Math.random() * 0.36,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        mesh.position.set(Math.cos(ang) * r, -16 + Math.random() * 34, Math.sin(ang) * r);
+        cyberGroup.add(mesh);
+        rainLines.push({ mesh, speed: 0.05 + Math.random() * 0.09 });
+      }
+
+      // ============================================================
+      // 3. 3D INTERSECTING CELESTIAL / CYBER GYROSCOPE RINGS
+      // ============================================================
+      const armillaryGroup = new THREE.Group();
+      const ringSpecs = [
+        { r: 8.6, tube: 0.045, gold: 0xf7cf74, cyber: 0x00f5ff, opacity: 0.78, tiltX: 1.18, tiltZ: 0.35, orbCount: 4 },
+        { r: 10.2, tube: 0.036, gold: 0xff9b6a, cyber: 0xff00aa, opacity: 0.62, tiltX: -0.95, tiltZ: 0.82, orbCount: 3 },
+        { r: 11.8, tube: 0.03, gold: 0xffe8a6, cyber: 0xfcee09, opacity: 0.5, tiltX: 0.42, tiltZ: -1.12, orbCount: 5 }
+      ];
+      const armillaryRings = [];
+
+      ringSpecs.forEach((spec, idx) => {
+        const g = new THREE.Group();
+        g.rotation.set(spec.tiltX, idx * 0.7, spec.tiltZ);
+        const torusMat = new THREE.MeshBasicMaterial({
+          color: spec.gold,
+          transparent: true,
+          opacity: spec.opacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(spec.r, spec.tube, 12, 128), torusMat));
+
+        const orbs = [];
+        for (let j = 0; j < spec.orbCount; j++) {
+          const ang = (Math.PI * 2 * j) / spec.orbCount;
+          const orbMat = new THREE.SpriteMaterial({
+            map: glowTex,
+            color: j % 2 === 0 ? 0xfff3c4 : 0xff7b54,
+            transparent: true,
+            opacity: 0.95,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          const orb = new THREE.Sprite(orbMat);
+          const s = j % 2 === 0 ? 0.76 : 0.5;
+          orb.scale.set(s, s, 1);
+          orb.position.set(Math.cos(ang) * spec.r, Math.sin(ang) * spec.r, 0);
+          g.add(orb);
+          orbs.push(orbMat);
+        }
+
+        armillaryGroup.add(g);
+        armillaryRings.push({ group: g, torusMat, orbs, spec });
+      });
+      scene.add(armillaryGroup);
+
+      // ============================================================
+      // 4. DUAL 3D SWIMMING LUMINOUS KOI (Gold-Crimson ↔ Cyber Cyan-Magenta)
+      // ============================================================
+      function createEnergyKoi(phaseOffset) {
+        const segs = 34;
+        const ptsPerSeg = 9;
+        const total = segs * ptsPerSeg;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(total * 3);
+        const col = new Float32Array(total * 3);
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.44,
+          map: glowTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const mesh = new THREE.Points(geo, mat);
+        scene.add(mesh);
+
+        function setPalette(headHex, tailHex) {
+          const c1 = new THREE.Color(headHex);
+          const c2 = new THREE.Color(tailHex);
+          const arr = geo.attributes.color.array;
+          for (let s = 0; s < segs; s++) {
+            const c = c1.clone().lerp(c2, s / (segs - 1));
+            for (let p = 0; p < ptsPerSeg; p++) {
+              const idx = (s * ptsPerSeg + p) * 3;
+              arr[idx] = c.r; arr[idx + 1] = c.g; arr[idx + 2] = c.b;
+            }
+          }
+          geo.attributes.color.needsUpdate = true;
+        }
+
+        function orbitPos(u) {
+          const radius = 9.4 + Math.sin(u * 2.0) * 1.4;
+          return {
+            x: Math.cos(u) * radius,
+            y: Math.sin(u * 2.0) * 2.6 + Math.cos(u * 0.5) * 0.8,
+            z: Math.sin(u) * radius
+          };
+        }
+
+        return {
+          setPalette,
+          update(time) {
+            const arr = geo.attributes.position.array;
+            const headU = time * 0.44 + phaseOffset;
+            for (let s = 0; s < segs; s++) {
+              const t = s / (segs - 1);
+              const u = headU - t * 0.72;
+              const base = orbitPos(u);
+              const next = orbitPos(u + 0.04);
+              const dx = next.x - base.x;
+              const dz = next.z - base.z;
+              const len = Math.hypot(dx, dz) || 1;
+              const nx = -dz / len;
+              const nz = dx / len;
+
+              const wiggle = Math.sin(time * 7.5 - t * 7.0 + phaseOffset) * (0.12 + t * 0.48);
+              const cx = base.x + nx * wiggle;
+              const cy = base.y + Math.cos(time * 4.0 - t * 5.0) * (0.06 + t * 0.14);
+              const cz = base.z + nz * wiggle;
+
+              const thickness = t > 0.76
+                ? (t - 0.76) * 2.8
+                : Math.sin(Math.pow(Math.min(1, t * 1.25), 0.65) * Math.PI) * 0.55;
+
+              for (let p = 0; p < ptsPerSeg; p++) {
+                const idx = (s * ptsPerSeg + p) * 3;
+                const ang = (Math.PI * 2 * p) / ptsPerSeg + t * 2.5;
+                const rSide = p === 0 ? 0 : thickness * (0.45 + 0.55 * (p % 2));
+                const spreadY = t > 0.76 ? Math.sin(ang) * thickness * 1.15 : Math.sin(ang) * thickness * 0.65;
+                const spreadSide = Math.cos(ang) * rSide;
+                arr[idx] = cx + nx * spreadSide;
+                arr[idx + 1] = cy + spreadY;
+                arr[idx + 2] = cz + nz * spreadSide;
+              }
+            }
+            geo.attributes.position.needsUpdate = true;
+          }
+        };
+      }
+
+      const koiA = createEnergyKoi(0);
+      const koiB = createEnergyKoi(Math.PI);
+
+      // ============================================================
+      // 5. 15,000-PARTICLE GPU MORPHING 3D SCULPTURE + CYBER GLITCH SHADER
+      // ============================================================
+      function sampleTextTo3D(text, fontSize, scaleX, depthThickness) {
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 360;
+        const g = c.getContext('2d');
+        g.clearRect(0, 0, c.width, c.height);
+        g.fillStyle = '#ffffff';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        const isNum = /^[0-9A-Za-z\s.]+$/.test(text);
+        g.font = isNum
+          ? `700 ${fontSize}px "Didot", "Georgia", "Times New Roman", serif`
+          : `700 ${fontSize}px "Songti SC", "STZhongsong", "PingFang SC", "Microsoft YaHei", serif`;
+        g.fillText(text, c.width / 2, c.height / 2);
+
+        const imgData = g.getImageData(0, 0, c.width, c.height).data;
+        const hits = [];
+        const step = isMobile ? 3 : 2;
+        for (let y = 0; y < c.height; y += step) {
+          for (let x = 0; x < c.width; x += step) {
+            if (imgData[(y * c.width + x) * 4 + 3] > 110) {
+              hits.push([
+                ((x / c.width) - 0.5) * scaleX,
+                (0.5 - (y / c.height)) * (scaleX * (c.height / c.width))
+              ]);
+            }
+          }
+        }
+
+        const out = new Float32Array(PARTICLE_COUNT * 3);
+        if (hits.length === 0) return out;
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < PARTICLE_COUNT * 0.9) {
+            const pt = hits[Math.floor(Math.random() * hits.length)];
+            out[i * 3] = pt[0] + (Math.random() - 0.5) * 0.06;
+            out[i * 3 + 1] = pt[1] + (Math.random() - 0.5) * 0.06;
+            out[i * 3 + 2] = (Math.random() - 0.5) * depthThickness;
+          } else {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 5.4 + Math.random() * 4.2;
+            out[i * 3] = Math.cos(ang) * rad;
+            out[i * 3 + 1] = (Math.random() - 0.5) * 6.5;
+            out[i * 3 + 2] = Math.sin(ang) * rad;
+          }
+        }
+        return out;
+      }
+
+      function generateCelestialOrb3D() {
+        const out = new Float32Array(PARTICLE_COUNT * 3);
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        const coreCount = Math.floor(PARTICLE_COUNT * 0.65);
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          if (i < coreCount) {
+            const y = 1 - (i / (coreCount - 1)) * 2;
+            const rAtY = Math.sqrt(Math.max(0, 1 - y * y));
+            const theta = goldenAngle * i;
+            const rad = 4.6 + Math.sin(y * 9.0) * 0.35;
+            out[i * 3] = Math.cos(theta) * rAtY * rad;
+            out[i * 3 + 1] = y * rad;
+            out[i * 3 + 2] = Math.sin(theta) * rAtY * rad;
+          } else {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = 5.8 + Math.random() * 2.8;
+            const x = Math.cos(ang) * rad;
+            const z = Math.sin(ang) * rad;
+            const y = (Math.random() - 0.5) * 0.35;
+            const tilt = 0.42;
+            out[i * 3] = x;
+            out[i * 3 + 1] = y * Math.cos(tilt) - z * Math.sin(tilt);
+            out[i * 3 + 2] = y * Math.sin(tilt) + z * Math.cos(tilt);
+          }
+        }
+        return out;
+      }
+
+      let shapes = [];
+      function rebuildShapes() {
+        const customName = (state.to.trim() || '2027 顺遂').slice(0, 8);
+        const nameFont = customName.length <= 2 ? 210 : customName.length <= 4 ? 168 : 124;
+        const isCyber = state.theme === 'cyber';
+        shapes = [
+          { label: isCyber ? 'HOLO // 2027 赛博纪元' : '形态 · 2027 鎏金星穹', data: sampleTextTo3D('2027', 235, 13.8, 1.35) },
+          { label: isCyber ? 'HOLO // 元旦快乐 全息体' : '形态 · 元旦快乐 3D 书法', data: sampleTextTo3D('元旦快乐', 165, 14.6, 1.15) },
+          { label: isCyber ? `HOLO // 专属 3D「${customName}」` : `形态 · 专属 3D「${customName}」`, data: sampleTextTo3D(customName, nameFont, 14.2, 1.2) },
+          { label: isCyber ? 'HOLO // 赛博量子星核' : '形态 · 星河万象金球', data: generateCelestialOrb3D() }
+        ];
+      }
+      rebuildShapes();
+
+      const morphGeo = new THREE.BufferGeometry();
+      const startPos = new Float32Array(PARTICLE_COUNT * 3);
+      const targetPos = new Float32Array(shapes[0].data);
+      const seedAttr = new Float32Array(PARTICLE_COUNT);
+      const colorGoldAttr = new Float32Array(PARTICLE_COUNT * 3);
+      const colorCyberAttr = new Float32Array(PARTICLE_COUNT * 3);
+
+      const goldPal = [
+        new THREE.Color('#fff9dc'),
+        new THREE.Color('#ffd36e'),
+        new THREE.Color('#f0a236'),
+        new THREE.Color('#ff7058')
+      ];
+      const cyberPal = [
+        new THREE.Color('#00f5ff'),
+        new THREE.Color('#ff00aa'),
+        new THREE.Color('#8c52ff'),
+        new THREE.Color('#fcee09')
+      ];
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const r = 10 + Math.random() * 26;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        startPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        startPos[i * 3 + 1] = r * Math.cos(ph);
+        startPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        seedAttr[i] = Math.random();
+
+        const cg = goldPal[Math.random() < 0.14 ? 3 : Math.floor(Math.random() * 3)];
+        colorGoldAttr[i * 3] = cg.r; colorGoldAttr[i * 3 + 1] = cg.g; colorGoldAttr[i * 3 + 2] = cg.b;
+
+        const cc = cyberPal[Math.random() < 0.12 ? 3 : Math.floor(Math.random() * 3)];
+        colorCyberAttr[i * 3] = cc.r; colorCyberAttr[i * 3 + 1] = cc.g; colorCyberAttr[i * 3 + 2] = cc.b;
+      }
+
+      morphGeo.setAttribute('position', new THREE.BufferAttribute(startPos, 3));
+      morphGeo.setAttribute('aTarget', new THREE.BufferAttribute(targetPos, 3));
+      morphGeo.setAttribute('aSeed', new THREE.BufferAttribute(seedAttr, 1));
+      morphGeo.setAttribute('aColorGold', new THREE.BufferAttribute(colorGoldAttr, 3));
+      morphGeo.setAttribute('aColorCyber', new THREE.BufferAttribute(colorCyberAttr, 3));
+
+      const morphUniforms = {
+        uProgress: { value: 0.0 },
+        uTime: { value: 0.0 },
+        uCyber: { value: state.theme === 'cyber' ? 1.0 : 0.0 },
+        uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+      };
+
+      const morphMat = new THREE.ShaderMaterial({
+        uniforms: morphUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        vertexShader: `
+          attribute vec3 aTarget;
+          attribute float aSeed;
+          attribute vec3 aColorGold;
+          attribute vec3 aColorCyber;
+          uniform float uProgress;
+          uniform float uTime;
+          uniform float uCyber;
+          uniform float uPixelRatio;
+          varying vec3 vColor;
+          varying float vAlpha;
+
+          void main() {
+            float t = clamp((uProgress - aSeed * 0.28) / 0.72, 0.0, 1.0);
+            float ease = t * t * (3.0 - 2.0 * t);
+
+            vec3 pos = mix(position, aTarget, ease);
+
+            // 3D Vortex swirl during morph
+            float swirl = sin(ease * 3.14159265);
+            float angle = swirl * (2.6 + aSeed * 2.4);
+            float cs = cos(angle);
+            float sn = sin(angle);
+            vec2 rotXZ = vec2(pos.x * cs - pos.z * sn, pos.x * sn + pos.z * cs);
+            pos.x = mix(pos.x, rotXZ.x, swirl * 0.72);
+            pos.z = mix(pos.z, rotXZ.y, swirl * 0.72);
+            pos.y += sin(aSeed * 18.0 + uTime * 2.0) * swirl * 1.4;
+
+            // Cyberpunk periodic holographic horizontal scanline glitch!
+            float glitchBand = step(0.92, sin(uTime * 2.4 + floor(pos.y * 2.5) * 3.1));
+            float glitchBurst = step(0.86, sin(uTime * 5.7));
+            pos.x += uCyber * glitchBand * glitchBurst * (aSeed - 0.5) * 1.15;
+
+            // Living shimmer
+            pos.y += sin(uTime * 1.8 + aSeed * 25.0) * 0.055;
+            pos.x += cos(uTime * 1.4 + aSeed * 19.0) * 0.035;
+
+            vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+            gl_Position = projectionMatrix * mvPos;
+
+            float twinkle = 0.65 + 0.35 * sin(uTime * 3.8 + aSeed * 40.0);
+            gl_PointSize = (22.0 + aSeed * 18.0 + swirl * 14.0) * uPixelRatio * (1.0 / max(1.0, -mvPos.z));
+            vec3 baseCol = mix(aColorGold, aColorCyber, uCyber);
+            vColor = baseCol * (0.92 + swirl * 0.48 + uCyber * glitchBand * glitchBurst * 0.6);
+            vAlpha = (0.58 + 0.42 * twinkle);
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vColor;
+          varying float vAlpha;
+          void main() {
+            vec2 uv = gl_PointCoord - vec2(0.5);
+            float d = length(uv);
+            if (d > 0.5) discard;
+            float core = smoothstep(0.5, 0.04, d);
+            float hot = smoothstep(0.22, 0.0, d);
+            vec3 col = vColor + vec3(hot * 0.55);
+            gl_FragColor = vec4(col, core * core * vAlpha);
+          }
+        `
+      });
+
+      const morphPoints = new THREE.Points(morphGeo, morphMat);
+      scene.add(morphPoints);
+
+      let morphAnimating = false;
+      function triggerMorphTo(index) {
+        const currentArr = morphGeo.attributes.position.array;
+        const targetArr = morphGeo.attributes.aTarget.array;
+        const p = morphUniforms.uProgress.value;
+        for (let i = 0; i < currentArr.length; i++) {
+          currentArr[i] = currentArr[i] + (targetArr[i] - currentArr[i]) * p;
+        }
+        morphGeo.attributes.position.needsUpdate = true;
+
+        state.shapeIndex = index % shapes.length;
+        const nextShape = shapes[state.shapeIndex];
+        targetArr.set(nextShape.data);
+        morphGeo.attributes.aTarget.needsUpdate = true;
+
+        morphUniforms.uProgress.value = 0.0;
+        morphAnimating = true;
+        playMorphChord();
+        showShapeBadge(nextShape.label);
+      }
+
+      // ============================================================
+      // 6. 3D VOLUMETRIC SKY LANTERNS (Gold Crimson ↔ Cyber Neon Holo)
+      // ============================================================
+      const lanterns3D = [];
+      const lanternBodyGeo = new THREE.CylinderGeometry(0.46, 0.30, 0.96, 12, 1, true);
+
+      function makeLanternTexture(wishText, theme) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext('2d');
+        const isCyber = theme === 'cyber';
+        const grad = g.createLinearGradient(0, 0, 0, 256);
+        if (isCyber) {
+          grad.addColorStop(0, '#12052e');
+          grad.addColorStop(0.48, '#3f0c6e');
+          grad.addColorStop(0.85, '#ff00aa');
+          grad.addColorStop(1, '#00f5ff');
+        } else {
+          grad.addColorStop(0, '#9e1919');
+          grad.addColorStop(0.45, '#e85b28');
+          grad.addColorStop(0.85, '#ffd770');
+          grad.addColorStop(1, '#fff6cc');
+        }
+        g.fillStyle = grad;
+        g.fillRect(0, 0, 256, 256);
+
+        g.strokeStyle = isCyber ? 'rgba(0, 245, 255, 0.85)' : 'rgba(255, 224, 140, 0.38)';
+        g.lineWidth = isCyber ? 4 : 3;
+        g.strokeRect(4, 8, 248, 240);
+
+        if (wishText) {
+          g.fillStyle = isCyber ? '#ffffff' : '#4c0709';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          const chars = Array.from(wishText).slice(0, 4);
+          [64, 192].forEach(cx => {
+            g.font = chars.length <= 2 ? '700 44px "Songti SC", "Microsoft YaHei", serif' : '700 32px "Songti SC", "Microsoft YaHei", serif';
+            if (isCyber) {
+              g.shadowColor = '#00f5ff';
+              g.shadowBlur = 12;
+            }
+            chars.forEach((ch, idx) => {
+              const startY = 128 - ((chars.length - 1) * (chars.length <= 2 ? 48 : 34)) / 2;
+              g.fillText(ch, cx, startY + idx * (chars.length <= 2 ? 48 : 34));
+            });
+          });
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      const defaultGoldLanternTex = makeLanternTexture('', 'gold');
+      const defaultCyberLanternTex = makeLanternTexture('', 'cyber');
+
+      function spawn3DLantern(wishText, isHero) {
+        const grp = new THREE.Group();
+        const isCyber = state.theme === 'cyber';
+        const tex = wishText
+          ? makeLanternTexture(wishText, state.theme)
+          : (isCyber ? defaultCyberLanternTex : defaultGoldLanternTex);
+        const bodyMat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          opacity: 0.94,
+          side: THREE.DoubleSide
+        });
+        grp.add(new THREE.Mesh(lanternBodyGeo, bodyMat));
+
+        const flameMat = new THREE.SpriteMaterial({
+          map: glowTex,
+          color: isCyber ? 0x00f5ff : 0xffe49e,
+          transparent: true,
+          opacity: 0.9,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const flame = new THREE.Sprite(flameMat);
+        flame.scale.set(1.65, 1.65, 1);
+        flame.position.y = -0.35;
+        grp.add(flame);
+
+        grp.scale.setScalar(isHero ? 2.15 : (0.72 + Math.random() * 0.65));
+
+        if (isHero) {
+          const dir = new THREE.Vector3();
+          camera.getWorldDirection(dir);
+          const pos = camera.position.clone().addScaledVector(dir, 10.5);
+          pos.y -= 3.2;
+          grp.position.copy(pos);
+        } else {
+          const ang = Math.random() * Math.PI * 2;
+          const r = 10 + Math.random() * 22;
+          grp.position.set(Math.cos(ang) * r, -14 + Math.random() * 28, Math.sin(ang) * r);
+        }
+
+        scene.add(grp);
+        lanterns3D.push({
+          mesh: grp,
+          bodyMat,
+          flameMat,
+          wishText,
+          vy: isHero ? 0.036 : (0.014 + Math.random() * 0.016),
+          phase: Math.random() * Math.PI * 2,
+          rotSpeed: isHero ? 0.008 : (0.004 + Math.random() * 0.008),
+          isHero
+        });
+      }
+
+      for (let i = 0; i < (isMobile ? 16 : 24); i++) spawn3DLantern('', false);
+
+      // ============================================================
+      // 7. TRUE 3D VOLUMETRIC FIREWORKS (Theme-Matched Palettes)
+      // ============================================================
+      const fwBursts = [];
+      const FW_GOLD = [
+        [0xfff5cc, 0xffcc4d, 0xff7b29],
+        [0xffe6f2, 0xff7aa2, 0xd84bff],
+        [0xfff9e6, 0xf7b733, 0xfc4a1a]
+      ];
+      const FW_CYBER = [
+        [0x00f5ff, 0x008cff, 0xffffff],
+        [0xff00aa, 0x9b00ff, 0x00f5ff],
+        [0xfcee09, 0x00f5ff, 0xff00aa]
+      ];
+
+      function spawn3DFirework(originVec) {
+        const count = isMobile ? 110 : 155;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(count * 3);
+        const vel = new Float32Array(count * 3);
+        const col = new Float32Array(count * 3);
+
+        const list = state.theme === 'cyber' ? FW_CYBER : FW_GOLD;
+        const pal = list[Math.floor(Math.random() * list.length)].map(h => new THREE.Color(h));
+        const isRing = Math.random() < 0.34;
+        const eul = new THREE.Euler((Math.random() - 0.5) * 1.4, 0, (Math.random() - 0.5) * 1.4);
+        const tmpV = new THREE.Vector3();
+
+        for (let i = 0; i < count; i++) {
+          pos[i * 3] = originVec.x;
+          pos[i * 3 + 1] = originVec.y;
+          pos[i * 3 + 2] = originVec.z;
+
+          if (isRing) {
+            const ang = (Math.PI * 2 * i) / count;
+            const spd = 0.16 + Math.random() * 0.04;
+            tmpV.set(Math.cos(ang) * spd, (Math.random() - 0.5) * 0.025, Math.sin(ang) * spd).applyEuler(eul);
+          } else {
+            const th = Math.random() * Math.PI * 2;
+            const ph = Math.acos(2 * Math.random() - 1);
+            const spd = 0.07 + Math.random() * 0.19;
+            tmpV.set(Math.sin(ph) * Math.cos(th) * spd, Math.cos(ph) * spd, Math.sin(ph) * Math.sin(th) * spd);
+          }
+          vel[i * 3] = tmpV.x; vel[i * 3 + 1] = tmpV.y; vel[i * 3 + 2] = tmpV.z;
+
+          const c = pal[i % pal.length];
+          col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+        }
+
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+        const mat = new THREE.PointsMaterial({
+          size: 0.58,
+          map: glowTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending
+        });
+
+        const pts = new THREE.Points(geo, mat);
+        scene.add(pts);
+        fwBursts.push({ pts, geo, mat, vel, life: 1.0 });
+        playBurstTone();
+      }
+
+      function launch3DFireworkShow(n) {
+        for (let i = 0; i < n; i++) {
+          setTimeout(() => {
+            const ang = Math.random() * Math.PI * 2;
+            const r = 6 + Math.random() * 9;
+            spawn3DFirework(new THREE.Vector3(Math.cos(ang) * r, 2.5 + Math.random() * 7.5, Math.sin(ang) * r));
+          }, i * 230);
+        }
+      }
+
+      // ============================================================
+      // LIVE 3D THEME SWITCHER (鎏金星穹 ↔ 赛博霓虹)
+      // ============================================================
+      let targetCyberMix = state.theme === 'cyber' ? 1.0 : 0.0;
+
+      function apply3DTheme(themeName, announce) {
+        state.theme = themeName === 'cyber' ? 'cyber' : 'gold';
+        const isCyber = state.theme === 'cyber';
+        targetCyberMix = isCyber ? 1.0 : 0.0;
+
+        syncThemeChrome();
+        syncTextUI();
+        rebuildShapes();
+
+        scene.fog.color.setHex(isCyber ? 0x03020e : 0x05020a);
+        goldFloorGroup.visible = !isCyber;
+        cyberGroup.visible = isCyber;
+
+        recolorStars(state.theme);
+
+        // Recolor 3D Armillary / Cyber Gyroscope rings
+        armillaryRings.forEach(({ torusMat, orbs, spec }) => {
+          torusMat.color.setHex(isCyber ? spec.cyber : spec.gold);
+          orbs.forEach((om, j) => {
+            om.color.setHex(isCyber ? (j % 2 === 0 ? 0x00f5ff : 0xff00aa) : (j % 2 === 0 ? 0xfff3c4 : 0xff7b54));
+          });
+        });
+
+        // Recolor Dual 3D Swimming Energy Koi
+        if (isCyber) {
+          koiA.setPalette('#00f5ff', '#6d5bff');
+          koiB.setPalette('#ff00aa', '#fcee09');
+        } else {
+          koiA.setPalette('#fff5cc', '#f39c2b');
+          koiB.setPalette('#ffe6d8', '#ff4d6d');
+        }
+
+        // Recolor floating ambient 3D lanterns
+        lanterns3D.forEach(l => {
+          if (!l.wishText) {
+            l.bodyMat.map = isCyber ? defaultCyberLanternTex : defaultGoldLanternTex;
+            l.bodyMat.needsUpdate = true;
+          }
+          l.flameMat.color.setHex(isCyber ? 0x00f5ff : 0xffe49e);
+        });
+
+        if (announce && state.entered) {
+          playMorphChord();
+          launch3DFireworkShow(3);
+          showToast(isCyber ? '已切换至 · 赛博霓虹 2027 风格 ⚡' : '已切换至 · 鎏金星穹国风 ✦');
+        }
+      }
+
+      apply3DTheme(state.theme, false);
+
+      // ============================================================
+      // 8. 360° TOUCH & MOUSE ORBIT CAMERA CONTROLLER
+      // ============================================================
+      const orbit = {
+        theta: 0.15,
+        phi: 1.42,
+        radius: isMobile ? 22.5 : 18.5,
+        targetTheta: 0.15,
+        targetPhi: 1.42,
+        targetRadius: isMobile ? 22.5 : 18.5,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        downX: 0,
+        downY: 0,
+        pinchDist: 0,
+        lastInteract: 0,
+        gyroX: 0,
+        gyroY: 0
+      };
+
+      const CAM_PRESETS = [
+        { name: '星穹全景', theta: 0.15, phi: 1.42, radius: isMobile ? 22.5 : 18.5 },
+        { name: '仰望神迹', theta: -0.55, phi: 1.92, radius: isMobile ? 19.5 : 16.0 },
+        { name: '俯瞰星盘', theta: 0.78, phi: 0.62, radius: isMobile ? 25.0 : 21.0 },
+        { name: '近距穿越', theta: 0.0, phi: 1.48, radius: isMobile ? 13.0 : 10.5 }
+      ];
+
+      function updateCameraFromOrbit() {
+        const th = orbit.theta + orbit.gyroX * 0.14;
+        const ph = Math.max(0.28, Math.min(2.42, orbit.phi + orbit.gyroY * 0.1));
+        camera.position.set(
+          orbit.radius * Math.sin(ph) * Math.sin(th),
+          orbit.radius * Math.cos(ph),
+          orbit.radius * Math.sin(ph) * Math.cos(th)
+        );
+        camera.lookAt(0, -0.3, 0);
+      }
+
+      const activePointers = new Map();
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+
+      function getPinchDistance() {
+        const vals = Array.from(activePointers.values());
+        return vals.length < 2 ? 0 : Math.hypot(vals[0].x - vals[1].x, vals[0].y - vals[1].y);
+      }
+
+      glWrap.addEventListener('pointerdown', (e) => {
+        if (!state.entered) return;
+        glWrap.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        orbit.lastInteract = performance.now();
+
+        if (activePointers.size === 1) {
+          orbit.dragging = true;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+          orbit.downX = e.clientX;
+          orbit.downY = e.clientY;
+        } else if (activePointers.size === 2) {
+          orbit.dragging = false;
+          orbit.pinchDist = getPinchDistance();
+        }
+      });
+
+      glWrap.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        orbit.lastInteract = performance.now();
+
+        if (activePointers.size === 1 && orbit.dragging) {
+          const dx = e.clientX - orbit.lastX;
+          const dy = e.clientY - orbit.lastY;
+          orbit.lastX = e.clientX;
+          orbit.lastY = e.clientY;
+          orbit.targetTheta -= dx * 0.0072;
+          orbit.targetPhi = Math.max(0.32, Math.min(2.38, orbit.targetPhi - dy * 0.0065));
+        } else if (activePointers.size === 2) {
+          const d = getPinchDistance();
+          if (orbit.pinchDist > 0) {
+            orbit.targetRadius = Math.max(7.5, Math.min(34, orbit.targetRadius + (orbit.pinchDist - d) * 0.055));
+          }
+          orbit.pinchDist = d;
+        }
+      });
+
+      function onPointerEnd(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        const wasSingle = activePointers.size === 1;
+        const moved = Math.hypot(e.clientX - orbit.downX, e.clientY - orbit.downY);
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) orbit.pinchDist = 0;
+        if (activePointers.size === 0) orbit.dragging = false;
+
+        if (wasSingle && moved < 9 && state.entered) {
+          pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
+          const pt = new THREE.Vector3();
+          raycaster.ray.at(12 + Math.random() * 5, pt);
+          spawn3DFirework(pt);
+        }
+      }
+
+      glWrap.addEventListener('pointerup', onPointerEnd);
+      glWrap.addEventListener('pointercancel', onPointerEnd);
+
+      glWrap.addEventListener('wheel', (e) => {
+        if (!state.entered) return;
+        e.preventDefault();
+        orbit.lastInteract = performance.now();
+        orbit.targetRadius = Math.max(7.5, Math.min(34, orbit.targetRadius + e.deltaY * 0.015));
+      }, { passive: false });
+
+      if (window.DeviceOrientationEvent) {
+        window.addEventListener('deviceorientation', (e) => {
+          if (e.gamma == null || e.beta == null) return;
+          orbit.gyroX = Math.max(-20, Math.min(20, e.gamma)) / 20;
+          orbit.gyroY = Math.max(-20, Math.min(20, e.beta - 48)) / 20;
+        }, { passive: true });
+      }
+
+      // ============================================================
+      // UI BINDINGS
+      // ============================================================
+      btnEnter.disabled = false;
+      btnEnter.textContent = '步入 2027 3D 宇宙 ✦';
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => {
+        btn.addEventListener('click', () => apply3DTheme(btn.dataset.setTheme, false));
+      });
+
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        apply3DTheme(state.theme === 'cyber' ? 'gold' : 'cyber', true);
+      });
+
+      btnEnter.addEventListener('click', () => {
+        state.entered = true;
+        introOverlay.classList.add('fade-out');
+        setTimeout(() => { introOverlay.style.display = 'none'; }, 850);
+        triggerMorphTo(0);
+        setTimeout(() => launch3DFireworkShow(5), 420);
+      });
+
+      document.getElementById('btnMorph').addEventListener('click', () => triggerMorphTo(state.shapeIndex + 1));
+      document.getElementById('btnFireworkShow').addEventListener('click', () => launch3DFireworkShow(6));
+
+      document.getElementById('btnCamera').addEventListener('click', () => {
+        state.camPreset = (state.camPreset + 1) % CAM_PRESETS.length;
+        const p = CAM_PRESETS[state.camPreset];
+        orbit.targetTheta = p.theta;
+        orbit.targetPhi = p.phi;
+        orbit.targetRadius = p.radius;
+        orbit.lastInteract = performance.now();
+        playBurstTone();
+        showToast(`运镜视角 · ${p.name}`);
+      });
+
+      document.getElementById('btnSound').addEventListener('click', () => {
+        state.sound = !state.sound;
+        document.getElementById('svgSoundOn').style.display = state.sound ? '' : 'none';
+        document.getElementById('svgSoundOff').style.display = state.sound ? 'none' : '';
+        if (state.sound) playBurstTone();
+        showToast(state.sound ? '已开启音效 ✦' : '已静音');
+      });
+
+      document.getElementById('btnPure').addEventListener('click', () => {
+        state.pure = !state.pure;
+        hud.classList.toggle('pure-mode', state.pure);
+        document.getElementById('pureLabel').textContent = state.pure ? '恢复' : '纯净';
+        if (state.pure) showToast('纯净录屏模式已开启，再点右上角恢复');
+      });
+
+      function openModal(id) { closeModals(); document.getElementById(id).classList.remove('hidden'); }
+      function closeModals() { ['wishModal', 'customModal'].forEach(id => document.getElementById(id).classList.add('hidden')); }
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+      ['wishModal', 'customModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => { if (e.target.id === id) closeModals(); });
+      });
+
+      document.getElementById('btnWishLantern').addEventListener('click', () => openModal('wishModal'));
+      document.querySelectorAll('.wish-chip').forEach(c => c.addEventListener('click', () => { inputWish.value = c.dataset.wish; }));
+      document.getElementById('btnReleaseLantern').addEventListener('click', () => {
+        const w = (inputWish.value || '万事胜意').trim().slice(0, 6);
+        closeModals();
+        spawn3DLantern(w, true);
+        playMorphChord();
+        showToast(`3D 孔明灯「${w}」已升空 ✦`);
+      });
+
+      document.getElementById('btnCustom').addEventListener('click', () => openModal('customModal'));
+      inputTo.addEventListener('input', () => { state.to = inputTo.value; syncTextUI(); });
+      inputFrom.addEventListener('input', () => { state.from = inputFrom.value; syncTextUI(); });
+      inputMsg.addEventListener('input', () => { state.msg = inputMsg.value; syncTextUI(); });
+      document.querySelectorAll('.msg-chip').forEach(c => {
+        c.addEventListener('click', () => {
+          inputMsg.value = c.dataset.msg;
+          state.msg = c.dataset.msg;
+          syncTextUI();
+        });
+      });
+
+      document.getElementById('btnPreview3DName').addEventListener('click', () => {
+        rebuildShapes();
+        closeModals();
+        triggerMorphTo(2);
+      });
+
+      document.getElementById('btnCopy3DLink').addEventListener('click', () => {
+        rebuildShapes();
+        const url = new URL(window.location.href);
+        url.searchParams.set('to', state.to.trim() || '亲爱的你');
+        url.searchParams.set('from', state.from.trim() || '2027 元旦敬贺');
+        url.searchParams.set('msg', state.msg.trim());
+        url.searchParams.set('theme', state.theme);
+        window.history.replaceState(null, '', url.toString());
+        copyText(url.toString(), '专属 3D 互动链接已复制，发微信就能玩 ✦');
+      });
+
+      document.getElementById('btnSnap3D').addEventListener('click', () => {
+        closeModals();
+        renderer.render(scene, camera);
+        const a = document.createElement('a');
+        a.href = renderer.domElement.toDataURL('image/png');
+        a.download = `2027-3D贺卡-${state.theme}-${state.to.trim() || '专属'}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('已保存当前 3D 视角高清截图 ✦');
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        morphUniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+      });
+
+      // ============================================================
+      // MAIN 60FPS ANIMATION LOOP
+      // ============================================================
+      const clock = new THREE.Clock();
+      let lastAutoFw = 0;
+
+      function tick() {
+        requestAnimationFrame(tick);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.elapsedTime;
+        const now = performance.now();
+
+        morphUniforms.uTime.value = elapsed;
+        morphUniforms.uCyber.value += (targetCyberMix - morphUniforms.uCyber.value) * 0.08;
+
+        if (morphAnimating) {
+          morphUniforms.uProgress.value = Math.min(1.0, morphUniforms.uProgress.value + dt * 0.56);
+          if (morphUniforms.uProgress.value >= 1.0) morphAnimating = false;
+        }
+
+        if (state.entered && !orbit.dragging && activePointers.size === 0 && now - orbit.lastInteract > 3500) {
+          orbit.targetTheta += dt * 0.12;
+        } else if (!state.entered) {
+          orbit.targetTheta += dt * 0.18;
+        }
+
+        orbit.theta += (orbit.targetTheta - orbit.theta) * 0.085;
+        orbit.phi += (orbit.targetPhi - orbit.phi) * 0.085;
+        orbit.radius += (orbit.targetRadius - orbit.radius) * 0.085;
+        updateCameraFromOrbit();
+
+        starField.rotation.y = elapsed * 0.015;
+        disc1.rotation.z = elapsed * 0.08;
+        disc2.rotation.z = -elapsed * 0.13;
+
+        // Animate Cyberpunk exclusive 3D floor pulse, wireframe prisms & neon data rain
+        if (cyberGroup.visible) {
+          const pulse = (elapsed * 0.55) % 1.0;
+          cyberPulseRing.scale.setScalar(0.5 + pulse * 3.1);
+          cyberPulseRing.material.opacity = (1.0 - pulse) * 0.72;
+          cyberFloor.rotation.z = elapsed * 0.03;
+
+          for (let i = 0; i < cyberPrisms.length; i++) {
+            const p = cyberPrisms[i];
+            p.mesh.rotation.x += dt * 0.55;
+            p.mesh.rotation.y += dt * 0.85;
+            p.mesh.position.y = p.baseY + Math.sin(elapsed * 1.4 + p.phase) * 0.75;
+          }
+
+          for (let i = 0; i < rainLines.length; i++) {
+            const rl = rainLines[i];
+            rl.mesh.position.y -= rl.speed;
+            if (rl.mesh.position.y < -17) rl.mesh.position.y = 18;
+          }
+        }
+
+        armillaryRings[0].group.rotation.z += dt * 0.15;
+        armillaryRings[1].group.rotation.y -= dt * 0.12;
+        armillaryRings[2].group.rotation.x += dt * 0.10;
+
+        koiA.update(elapsed);
+        koiB.update(elapsed);
+
+        for (let i = lanterns3D.length - 1; i >= 0; i--) {
+          const l = lanterns3D[i];
+          l.phase += dt * 1.4;
+          l.mesh.position.y += l.vy;
+          l.mesh.position.x += Math.sin(l.phase) * 0.008;
+          l.mesh.rotation.y += l.rotSpeed;
+          if (l.mesh.position.y > 22) {
+            if (l.isHero) {
+              scene.remove(l.mesh);
+              lanterns3D.splice(i, 1);
+            } else {
+              l.mesh.position.y = -15;
+            }
+          }
+        }
+
+        for (let i = fwBursts.length - 1; i >= 0; i--) {
+          const fw = fwBursts[i];
+          const posArr = fw.geo.attributes.position.array;
+          const v = fw.vel;
+          for (let j = 0; j < posArr.length; j += 3) {
+            v[j] *= 0.968;
+            v[j + 1] = v[j + 1] * 0.968 - 0.0022;
+            v[j + 2] *= 0.968;
+            posArr[j] += v[j];
+            posArr[j + 1] += v[j + 1];
+            posArr[j + 2] += v[j + 2];
+          }
+          fw.geo.attributes.position.needsUpdate = true;
+          fw.life -= dt * 0.48;
+          fw.mat.opacity = Math.max(0, fw.life);
+          if (fw.life <= 0) {
+            scene.remove(fw.pts);
+            fw.geo.dispose();
+            fw.mat.dispose();
+            fwBursts.splice(i, 1);
+          }
+        }
+
+        if (state.entered && now - lastAutoFw > 4200 && fwBursts.length < 4) {
+          lastAutoFw = now;
+          const ang = Math.random() * Math.PI * 2;
+          const r = 8 + Math.random() * 8;
+          spawn3DFirework(new THREE.Vector3(Math.cos(ang) * r, 3.5 + Math.random() * 6, Math.sin(ang) * r));
+        }
+
+        renderer.render(scene, camera);
+      }
+
+      tick();
+    })();
+  </script>
+</body>
+</html>
